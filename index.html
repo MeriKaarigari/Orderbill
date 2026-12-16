@@ -1,0 +1,1561 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#10b981" />
+  <link rel="manifest" href="./manifest.json" />
+  <title>OrderBill - WhatsApp Order to Bill &amp; UPI QR Maker</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
+  <style>
+:root {
+  --bg: #07100e;
+  --surface: #0e1a17;
+  --surface-2: #152622;
+  --border: #233d36;
+  --text: #f0fdf9;
+  --muted: #94b8ae;
+  --green: #10b981;
+  --amber: #f59e0b;
+  --red: #f43f5e;
+  --radius: 14px;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  background: radial-gradient(circle at 20% 0%, #0b2d24 0%, var(--bg) 48%);
+  color: var(--text);
+  min-height: 100vh;
+}
+
+.hidden {
+  display: none !important;
+}
+
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 24px;
+  background: rgba(7, 16, 14, 0.9);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--border);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.logo-mark {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  background: var(--green);
+  color: #032218;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 800;
+}
+
+.logo-text {
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  font-size: 1.05rem;
+}
+
+.logo-text span {
+  color: var(--green);
+}
+
+.trust-pill {
+  font-size: 0.76rem;
+  font-weight: 600;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: rgba(16, 185, 129, 0.14);
+  border: 1px solid rgba(16, 185, 129, 0.35);
+  color: #6ee7b7;
+}
+
+.container {
+  max-width: 1160px;
+  margin: 0 auto;
+  padding: 24px 16px 56px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.hero {
+  text-align: center;
+}
+
+.hero h1 {
+  font-size: clamp(1.6rem, 4vw, 2.5rem);
+  margin: 0 0 8px;
+  letter-spacing: -0.02em;
+}
+
+.green-text {
+  background: linear-gradient(90deg, #6ee7b7, #10b981);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.hero p {
+  color: var(--muted);
+  max-width: 680px;
+  margin: 0 auto;
+  line-height: 1.5;
+  font-size: 0.94rem;
+}
+
+/* Tabs */
+.tabs {
+  display: flex;
+  gap: 8px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 6px;
+}
+
+.tab-btn {
+  flex: 1;
+  min-height: 44px;
+  border: none;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--muted);
+  font-weight: 700;
+  font-size: 0.9rem;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.tab-btn.active {
+  background: var(--green);
+  color: #032218;
+}
+
+.count-badge {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.76rem;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.25);
+}
+
+.studio-grid {
+  display: grid;
+  grid-template-columns: 1.18fr 0.82fr;
+  gap: 20px;
+  align-items: start;
+}
+
+.editor-col {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.preview-col {
+  position: sticky;
+  top: 74px;
+}
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 18px;
+}
+
+.card h2 {
+  margin: 0 0 12px;
+  font-size: 1.04rem;
+  color: #6ee7b7;
+}
+
+.card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.card-head h2 {
+  margin: 0;
+}
+
+.shop-details summary {
+  cursor: pointer;
+  font-weight: 700;
+  font-size: 1.02rem;
+  color: #6ee7b7;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin-bottom: 10px;
+}
+
+.field label,
+.mini-label {
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+input,
+select,
+textarea {
+  width: 100%;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  color: var(--text);
+  border-radius: 9px;
+  padding: 9px 11px;
+  font-size: 0.86rem;
+  font-family: inherit;
+  outline: none;
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+  border-color: var(--green);
+}
+
+.row-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.row-3 {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+
+.row-between {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+/* Catalog & Line Items */
+.catalog-box {
+  background: rgba(255, 255, 255, 0.02);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 10px;
+  margin-bottom: 12px;
+}
+
+.catalog-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.cat-pill {
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  color: var(--text);
+  padding: 6px 10px;
+  border-radius: 8px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.cat-pill:hover {
+  border-color: var(--green);
+}
+
+.items-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.item-row {
+  display: grid;
+  grid-template-columns: 1.8fr 0.6fr 0.8fr auto;
+  gap: 8px;
+  align-items: center;
+}
+
+/* Preview */
+.preview-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  align-items: center;
+}
+
+.total-badge {
+  font-family: 'JetBrains Mono', monospace;
+  font-weight: 800;
+  font-size: 0.95rem;
+  padding: 5px 11px;
+  border-radius: 8px;
+  background: rgba(16, 185, 129, 0.16);
+  color: #6ee7b7;
+}
+
+.canvas-wrap {
+  width: 100%;
+  max-width: 310px;
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.55);
+}
+
+#receiptCanvas {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.export-stack {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.status-msg {
+  width: 100%;
+  text-align: center;
+  font-size: 0.8rem;
+  color: #6ee7b7;
+}
+
+/* Buttons */
+.btn {
+  border: none;
+  border-radius: 10px;
+  padding: 10px 14px;
+  font-weight: 700;
+  font-size: 0.86rem;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.btn-sm {
+  padding: 6px 10px;
+  font-size: 0.78rem;
+}
+
+.btn-primary {
+  background: var(--green);
+  color: #032218;
+}
+
+.btn-warn {
+  background: var(--amber);
+  color: #1f1102;
+}
+
+.btn-whatsapp {
+  width: 100%;
+  background: #22c55e;
+  color: #032218;
+}
+
+.btn-secondary {
+  background: var(--surface-2);
+  color: var(--text);
+  border: 1px solid var(--border);
+}
+
+.btn-ghost {
+  background: transparent;
+  color: #6ee7b7;
+  border: 1px dashed rgba(16, 185, 129, 0.45);
+}
+
+/* Ledger */
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+}
+
+.kpi-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 14px;
+}
+
+.kpi-card span {
+  display: block;
+  font-size: 0.78rem;
+  color: var(--muted);
+  margin-bottom: 4px;
+}
+
+.kpi-card strong {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 1.25rem;
+}
+
+.kpi-card.paid strong { color: #6ee7b7; }
+.kpi-card.pending strong { color: #fcd34d; }
+
+.filter-pills {
+  display: flex;
+  gap: 6px;
+}
+
+.filter-btn {
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  color: var(--muted);
+  padding: 6px 12px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.filter-btn.active {
+  border-color: var(--green);
+  color: #6ee7b7;
+}
+
+.ledger-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.ledger-row {
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 11px;
+  padding: 12px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.ledger-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.ledger-title {
+  font-weight: 700;
+  font-size: 0.92rem;
+}
+
+.ledger-sub {
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+
+.ledger-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.badge-paid,
+.badge-pending {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 3px 8px;
+  border-radius: 999px;
+}
+
+.badge-paid {
+  background: rgba(16, 185, 129, 0.16);
+  color: #6ee7b7;
+}
+
+.badge-pending {
+  background: rgba(245, 158, 11, 0.16);
+  color: #fcd34d;
+}
+
+.footer {
+  text-align: center;
+  padding: 18px;
+  color: var(--muted);
+  font-size: 0.78rem;
+  border-top: 1px solid var(--border);
+}
+
+@media (max-width: 860px) {
+  .studio-grid {
+    grid-template-columns: 1fr;
+  }
+  .preview-col {
+    position: static;
+  }
+}
+
+@media (max-width: 600px) {
+  .topbar {
+    padding: 10px 14px;
+    flex-wrap: wrap;
+  }
+  .trust-pill {
+    font-size: 0.7rem;
+    padding: 4px 10px;
+  }
+  .container {
+    padding: 16px 12px 44px;
+  }
+  .row-2,
+  .row-3,
+  .kpi-grid {
+    grid-template-columns: 1fr;
+  }
+  .item-row {
+    grid-template-columns: 1.5fr 0.6fr 0.8fr auto;
+    gap: 6px;
+  }
+}
+
+</style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="logo-mark" aria-hidden="true">O</span>
+      <span class="logo-text">ORDER<span>BILL</span></span>
+    </div>
+    <div class="trust-pill">WhatsApp Parser + Exact UPI QR + Ledger</div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <h1>Turn WhatsApp Chats Into <span class="green-text">Bills &amp; Exact UPI QRs.</span></h1>
+      <p>
+        Paste any messy WhatsApp order, tap quick items, generate a crisp PNG/PDF receipt with an exact-amount UPI QR code, and track Paid vs. Pending customers on your phone.
+      </p>
+    </section>
+
+    <nav class="tabs" role="tablist">
+      <button class="tab-btn active" data-tab="builder" type="button">Create Order Bill</button>
+      <button class="tab-btn" data-tab="ledger" type="button">Paid / Pending Ledger <span id="ledgerBadge" class="count-badge">0</span></button>
+    </nav>
+
+    <!-- TAB 1: BILL BUILDER -->
+    <section id="tab-builder" class="panel">
+      <div class="studio-grid">
+        <div class="editor-col">
+          <!-- Shop Profile -->
+          <section class="card">
+            <details class="shop-details" open>
+              <summary>1. Your Shop &amp; UPI Details (Saved Automatically)</summary>
+              <div class="row-2" style="margin-top:12px;">
+                <div class="field">
+                  <label for="shopNameInput">Shop / Business Name</label>
+                  <input id="shopNameInput" type="text" value="Sweet Crumb Bakery" />
+                </div>
+                <div class="field">
+                  <label for="shopUpiInput">Your UPI ID (for Exact-Amount QR)</label>
+                  <input id="shopUpiInput" type="text" value="sweetcrumb@okicici" placeholder="name@okaxis" />
+                </div>
+              </div>
+              <div class="row-3">
+                <div class="field">
+                  <label for="shopPhoneInput">Shop WhatsApp</label>
+                  <input id="shopPhoneInput" type="text" placeholder="+91 98200 12345" />
+                </div>
+                <div class="field">
+                  <label for="taxPctInput">GST / Tax (%)</label>
+                  <input id="taxPctInput" type="number" min="0" max="50" step="0.5" value="0" />
+                </div>
+                <div class="field">
+                  <label for="currencySelect">Currency</label>
+                  <select id="currencySelect">
+                    <option value="Rs.">INR (Rs.)</option>
+                    <option value="$">USD ($)</option>
+                  </select>
+                </div>
+              </div>
+            </details>
+          </section>
+
+          <!-- Paste WhatsApp Order -->
+          <section class="card">
+            <div class="card-head">
+              <h2>2. Paste WhatsApp Order (Auto-Parse)</h2>
+              <button id="sampleOrderBtn" class="btn btn-ghost btn-sm" type="button">Try Sample</button>
+            </div>
+            <textarea id="pasteOrderInput" rows="4" placeholder="Paste customer chat here, e.g.:&#10;Rahul Sharma 9820012345&#10;2 Chocolate Truffle Cake x 450&#10;1 Box Cupcakes 300&#10;Delivery 60"></textarea>
+            <div class="row-between" style="margin-top:10px;">
+              <button id="parseOrderBtn" class="btn btn-primary" type="button">Auto-Fill Bill From Text</button>
+              <button id="clearOrderBtn" class="btn btn-secondary btn-sm" type="button">New Blank Bill</button>
+            </div>
+          </section>
+
+          <!-- Customer + Quick Catalog + Line Items -->
+          <section class="card">
+            <h2>3. Customer, Items &amp; Charges</h2>
+            <div class="row-3">
+              <div class="field">
+                <label for="billNoInput">Bill #</label>
+                <input id="billNoInput" type="text" value="#INV-001" />
+              </div>
+              <div class="field">
+                <label for="custNameInput">Customer Name</label>
+                <input id="custNameInput" type="text" placeholder="Rahul Sharma" />
+              </div>
+              <div class="field">
+                <label for="custPhoneInput">Customer WhatsApp (10 digits)</label>
+                <input id="custPhoneInput" type="text" placeholder="9820012345" />
+              </div>
+            </div>
+
+            <div class="catalog-box">
+              <div class="row-between" style="margin-bottom:8px;">
+                <span class="mini-label">Quick Catalog (Tap to Add):</span>
+                <button id="addCatalogPromptBtn" class="btn btn-ghost btn-sm" type="button">+ Add Preset Item</button>
+              </div>
+              <div id="catalogPills" class="catalog-pills"></div>
+              <div id="newCatRow" class="row-3 hidden" style="margin-top:8px;">
+                <input id="catNameInput" type="text" placeholder="Item name" />
+                <input id="catPriceInput" type="number" min="0" placeholder="Price" />
+                <button id="saveCatBtn" class="btn btn-primary btn-sm" type="button">Save Item</button>
+              </div>
+            </div>
+
+            <div id="itemsList" class="items-list"></div>
+            <button id="addLineBtn" class="btn btn-secondary btn-sm" type="button" style="margin-top:8px;">+ Add Empty Row</button>
+
+            <div class="row-2" style="margin-top:12px;">
+              <div class="field">
+                <label for="deliveryInput">Delivery / Packing Charge</label>
+                <input id="deliveryInput" type="number" min="0" value="0" />
+              </div>
+              <div class="field">
+                <label for="discountInput">Discount</label>
+                <input id="discountInput" type="number" min="0" value="0" />
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <!-- Sticky Receipt Preview & Export -->
+        <div class="preview-col">
+          <div class="card preview-card">
+            <div class="row-between" style="width:100%;">
+              <h2 style="margin:0;">Live Receipt &amp; UPI QR</h2>
+              <span id="liveTotalBadge" class="total-badge">Rs. 0</span>
+            </div>
+
+            <div class="canvas-wrap">
+              <canvas id="receiptCanvas" width="1080" height="1120"></canvas>
+            </div>
+
+            <div class="export-stack">
+              <div class="row-2">
+                <button id="savePaidBtn" class="btn btn-primary" type="button">Save as Paid</button>
+                <button id="savePendingBtn" class="btn btn-warn" type="button">Save as Pending</button>
+              </div>
+              <button id="sendWaBtn" class="btn btn-whatsapp" type="button">Send Bill on WhatsApp</button>
+              <div class="row-2">
+                <button id="downloadPngBtn" class="btn btn-secondary" type="button">Download PNG</button>
+                <button id="downloadPdfBtn" class="btn btn-secondary" type="button">Download PDF</button>
+              </div>
+            </div>
+            <div id="builderStatus" class="status-msg hidden"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: PAID / PENDING LEDGER -->
+    <section id="tab-ledger" class="panel hidden">
+      <div class="kpi-grid">
+        <div class="kpi-card paid">
+          <span>Total Collected (Paid)</span>
+          <strong id="kpiPaid">Rs. 0</strong>
+        </div>
+        <div class="kpi-card pending">
+          <span>Total Pending</span>
+          <strong id="kpiPending">Rs. 0</strong>
+        </div>
+        <div class="kpi-card">
+          <span>Saved Bills</span>
+          <strong id="kpiCount">0</strong>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:16px;">
+        <div class="row-between" style="margin-bottom:14px;">
+          <h2 style="margin:0;">Customer Bills &amp; Payment Reminders</h2>
+          <div class="filter-pills">
+            <button class="filter-btn active" data-filter="all" type="button">All</button>
+            <button class="filter-btn" data-filter="pending" type="button">Pending</button>
+            <button class="filter-btn" data-filter="paid" type="button">Paid</button>
+          </div>
+        </div>
+        <div id="ledgerList" class="ledger-list"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <span>OrderBill | 100% Free &amp; Private | Saved Locally on Your Device</span>
+  </footer>
+
+  <script type="module">
+/**
+ * OrderBill Engine
+ * Parses messy WhatsApp order messages, computes totals, renders crisp PNG/PDF receipts
+ * with dynamic exact-amount UPI QR codes, and formats WhatsApp share/reminder texts.
+ */
+
+function parseWhatsAppOrder(rawText) {
+  const lines = String(rawText || '')
+    .split(/\r?\n|,/)
+    .map((l) => l.trim())
+    .filter(Boolean);
+
+  let customerName = '';
+  let customerPhone = '';
+  let delivery = 0;
+  let discount = 0;
+  const items = [];
+
+  for (const raw of lines) {
+    // Extract phone number if present (10+ digits)
+    const phoneMatch = raw.match(/(?:\+?91[\s-]?)?([6-9]\d{9})\b/);
+    if (phoneMatch && !customerPhone) {
+      customerPhone = `91${phoneMatch[1]}`;
+      const cleaned = raw.replace(phoneMatch[0], '').replace(/^(phone|mob|mobile|ph|whatsapp)\s*[:-]?\s*/i, '').trim();
+      if (cleaned && !customerName && !/\d/.test(cleaned)) customerName = cleaned;
+      if (!cleaned) continue;
+    }
+
+    // Explicit name prefix
+    const nameMatch = raw.match(/^(?:name|customer|for)\s*[:-]\s*(.+)$/i);
+    if (nameMatch) {
+      customerName = nameMatch[1].trim();
+      continue;
+    }
+
+    // Delivery / shipping fee
+    const delMatch = raw.match(/^(?:delivery|shipping|del|courier)\s*[:-]?\s*(?:rs\.?|inr)?\s*(\d+(?:\.\d+)?)$/i);
+    if (delMatch) {
+      delivery += parseFloat(delMatch[1]) || 0;
+      continue;
+    }
+
+    // Discount
+    const discMatch = raw.match(/^(?:discount|disc|off)\s*[:-]?\s*(?:rs\.?|inr)?\s*(\d+(?:\.\d+)?)$/i);
+    if (discMatch) {
+      discount += parseFloat(discMatch[1]) || 0;
+      continue;
+    }
+
+    // Pattern A: "2 x Chocolate Cake 450" or "2 Chocolate Cake x 450" or "2x Cake - 450"
+    let m = raw.match(/^(\d+)\s*[x*]?\s+([a-zA-Z][a-zA-Z0-9\s&/().'-]{1,48}?)\s*(?:[x*@=-]|\s+rs\.?|\s+inr|\s+)\s*(\d+(?:\.\d+)?)\s*$/i);
+    if (m) {
+      items.push({
+        name: m[2].trim(),
+        qty: Math.max(1, parseInt(m[1], 10)),
+        price: parseFloat(m[3]) || 0,
+      });
+      continue;
+    }
+
+    // Pattern B: "Chocolate Cake x 2 = 450" or "Chocolate Cake 450"
+    m = raw.match(/^([a-zA-Z][a-zA-Z0-9\s&/().'-]{1,48}?)\s*(?:x\s*(\d+))?\s*(?:[=:-]|\s+rs\.?|\s+inr|\s+)\s*(\d+(?:\.\d+)?)\s*$/i);
+    if (m) {
+      const qty = m[2] ? Math.max(1, parseInt(m[2], 10)) : 1;
+      const val = parseFloat(m[3]) || 0;
+      items.push({
+        name: m[1].trim(),
+        qty,
+        price: val,
+      });
+      continue;
+    }
+
+    // Plain text first line with no digits -> likely customer name
+    if (!customerName && !/\d/.test(raw) && raw.length <= 42) {
+      customerName = raw;
+    }
+  }
+
+  return { customerName, customerPhone, delivery, discount, items };
+}
+
+function calculateBillTotals(items, delivery = 0, discount = 0, taxPct = 0) {
+  const subtotal = items.reduce((sum, it) => sum + (Number(it.qty) || 0) * (Number(it.price) || 0), 0);
+  const del = Math.max(0, Number(delivery) || 0);
+  const disc = Math.max(0, Number(discount) || 0);
+  const taxRate = Math.max(0, Number(taxPct) || 0);
+  const taxable = Math.max(0, subtotal - disc);
+  const tax = +(taxable * (taxRate / 100)).toFixed(2);
+  const total = Math.max(0, +(taxable + del + tax).toFixed(2));
+  return { subtotal, delivery: del, discount: disc, tax, total };
+}
+
+function buildUpiLink(upiId, shopName, amount) {
+  const pa = encodeURIComponent((upiId || '').trim());
+  const pn = encodeURIComponent((shopName || 'Shop').trim());
+  const am = Number(amount) > 0 ? `&am=${Number(amount).toFixed(2)}` : '';
+  return `upi://pay?pa=${pa}&pn=${pn}${am}&cu=INR`;
+}
+
+function formatCurrency(num, symbol = 'Rs.') {
+  const val = Number(num) || 0;
+  const formatted = Number.isInteger(val) ? val.toLocaleString('en-IN') : val.toFixed(2);
+  return `${symbol} ${formatted}`;
+}
+
+function renderReceiptCanvas(canvas, bill) {
+  const totals = calculateBillTotals(bill.items, bill.delivery, bill.discount, bill.taxPct);
+  const w = 1080;
+  const rowH = 56;
+  const baseH = 1120;
+  const extraRows = Math.max(0, bill.items.length - 4);
+  const h = baseH + extraRows * rowH;
+
+  canvas.width = w;
+  canvas.height = h;
+  const ctx = canvas.getContext('2d');
+
+  // Clean paper background with subtle emerald top accent
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(0, 0, w, h);
+
+  ctx.fillStyle = '#064e3b';
+  ctx.fillRect(0, 0, w, 210);
+
+  // Header text
+  ctx.fillStyle = '#ffffff';
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'middle';
+  ctx.font = '800 50px Inter, sans-serif';
+  ctx.fillText(bill.shopName || 'My Shop', 64, 88, 680);
+
+  ctx.fillStyle = '#a7f3d0';
+  ctx.font = '600 26px Inter, sans-serif';
+  ctx.fillText(bill.shopPhone ? `WhatsApp: ${bill.shopPhone}` : 'Order Receipt & Payment', 64, 146, 680);
+
+  // Bill Badge on right
+  ctx.textAlign = 'right';
+  ctx.fillStyle = '#10b981';
+  ctx.font = '800 28px JetBrains Mono, monospace';
+  ctx.fillText(bill.billNo || '#INV-001', w - 64, 84);
+  ctx.fillStyle = '#d1fae5';
+  ctx.font = '500 24px Inter, sans-serif';
+  ctx.fillText(bill.dateStr || '', w - 64, 134);
+
+  // Customer row
+  ctx.textAlign = 'left';
+  ctx.fillStyle = '#64748b';
+  ctx.font = '700 22px Inter, sans-serif';
+  ctx.fillText('BILLED TO', 64, 268);
+
+  ctx.fillStyle = '#0f172a';
+  ctx.font = '700 34px Inter, sans-serif';
+  ctx.fillText(bill.customerName || 'Walk-in / WhatsApp Customer', 64, 314, 640);
+
+  if (bill.customerPhone) {
+    ctx.fillStyle = '#475569';
+    ctx.font = '500 24px JetBrains Mono, monospace';
+    ctx.fillText(`+${bill.customerPhone}`, 64, 354);
+  }
+
+  // Status pill
+  const isPaid = bill.status === 'paid';
+  ctx.fillStyle = isPaid ? '#dcfce7' : '#fef3c7';
+  roundRect(ctx, w - 250, 272, 186, 56, 28);
+  ctx.fill();
+  ctx.textAlign = 'center';
+  ctx.fillStyle = isPaid ? '#166534' : '#92400e';
+  ctx.font = '800 24px Inter, sans-serif';
+  ctx.fillText(isPaid ? 'PAID' : 'PENDING', w - 157, 300);
+
+  // Table Header
+  const tblTop = 404;
+  ctx.fillStyle = '#f1f5f9';
+  roundRect(ctx, 56, tblTop, w - 112, 54, 10);
+  ctx.fill();
+
+  ctx.fillStyle = '#475569';
+  ctx.font = '700 22px Inter, sans-serif';
+  ctx.textAlign = 'left';
+  ctx.fillText('ITEM', 78, tblTop + 28);
+  ctx.textAlign = 'center';
+  ctx.fillText('QTY', 640, tblTop + 28);
+  ctx.textAlign = 'right';
+  ctx.fillText('RATE', 810, tblTop + 28);
+  ctx.fillText('AMOUNT', w - 78, tblTop + 28);
+
+  // Table Rows
+  let y = tblTop + 88;
+  const sym = bill.currency || 'Rs.';
+  const items = bill.items.length ? bill.items : [{ name: 'Sample Item', qty: 1, price: 0 }];
+
+  for (const it of items) {
+    const lineAmt = (Number(it.qty) || 0) * (Number(it.price) || 0);
+    ctx.textAlign = 'left';
+    ctx.fillStyle = '#0f172a';
+    ctx.font = '600 26px Inter, sans-serif';
+    ctx.fillText(String(it.name || 'Item'), 78, y, 500);
+
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#334155';
+    ctx.font = '600 25px JetBrains Mono, monospace';
+    ctx.fillText(String(it.qty || 0), 640, y);
+
+    ctx.textAlign = 'right';
+    ctx.fillText(String(it.price || 0), 810, y);
+    ctx.fillStyle = '#0f172a';
+    ctx.font = '700 26px JetBrains Mono, monospace';
+    ctx.fillText(formatCurrency(lineAmt, sym), w - 78, y);
+
+    ctx.strokeStyle = '#e2e8f0';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(64, y + 26);
+    ctx.lineTo(w - 64, y + 26);
+    ctx.stroke();
+    y += rowH;
+  }
+
+  // Summary Block on Right + QR Code on Left
+  const bottomY = Math.max(y + 30, h - 420);
+
+  // Summary rows (right side)
+  let sy = bottomY + 18;
+  const drawSumRow = (label, valStr, bold = false) => {
+    ctx.textAlign = 'left';
+    ctx.fillStyle = bold ? '#0f172a' : '#475569';
+    ctx.font = bold ? '800 32px Inter, sans-serif' : '500 24px Inter, sans-serif';
+    ctx.fillText(label, 520, sy);
+    ctx.textAlign = 'right';
+    ctx.fillStyle = bold ? '#064e3b' : '#0f172a';
+    ctx.font = bold ? '800 36px JetBrains Mono, monospace' : '600 25px JetBrains Mono, monospace';
+    ctx.fillText(valStr, w - 64, sy);
+    sy += bold ? 56 : 42;
+  };
+
+  drawSumRow('Subtotal', formatCurrency(totals.subtotal, sym));
+  if (totals.delivery > 0) drawSumRow('Delivery', formatCurrency(totals.delivery, sym));
+  if (totals.discount > 0) drawSumRow('Discount', `- ${formatCurrency(totals.discount, sym)}`);
+  if (totals.tax > 0) drawSumRow(`Tax (${bill.taxPct}%)`, formatCurrency(totals.tax, sym));
+
+  ctx.strokeStyle = '#cbd5e1';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(520, sy - 16);
+  ctx.lineTo(w - 64, sy - 16);
+  ctx.stroke();
+  sy += 16;
+  drawSumRow('TOTAL', formatCurrency(totals.total, sym), true);
+
+  // Dynamic Exact-Amount UPI QR Code on Left
+  const qrSize = 270;
+  const qrX = 64;
+  const qrY = bottomY;
+  if (bill.upiId && bill.upiId.trim()) {
+    ctx.fillStyle = '#f8fafc';
+    ctx.strokeStyle = '#cbd5e1';
+    ctx.lineWidth = 2;
+    roundRect(ctx, qrX, qrY, qrSize + 40, qrSize + 92, 18);
+    ctx.fill();
+    ctx.stroke();
+
+    const upiUrl = buildUpiLink(bill.upiId, bill.shopName, totals.total);
+    if (typeof window.qrcode === 'function') {
+      const qr = window.qrcode(0, 'M');
+      qr.addData(upiUrl);
+      qr.make();
+      const cnt = qr.getModuleCount();
+      const pad = 16;
+      const area = qrSize - pad * 2;
+      const cell = area / cnt;
+
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(qrX + 20, qrY + 18, qrSize, qrSize);
+      ctx.fillStyle = '#064e3b';
+      for (let r = 0; r < cnt; r++) {
+        for (let c = 0; c < cnt; c++) {
+          if (qr.isDark(r, c)) {
+            ctx.fillRect(
+              qrX + 20 + pad + c * cell,
+              qrY + 18 + pad + r * cell,
+              Math.ceil(cell),
+              Math.ceil(cell)
+            );
+          }
+        }
+      }
+    }
+
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#0f172a';
+    ctx.font = '800 21px Inter, sans-serif';
+    ctx.fillText(`SCAN TO PAY ${formatCurrency(totals.total, sym)}`, qrX + (qrSize + 40) / 2, qrY + qrSize + 44);
+    ctx.fillStyle = '#64748b';
+    ctx.font = '500 18px JetBrains Mono, monospace';
+    ctx.fillText(bill.upiId.trim(), qrX + (qrSize + 40) / 2, qrY + qrSize + 72, qrSize + 20);
+  }
+
+  // Footer
+  ctx.textAlign = 'center';
+  ctx.fillStyle = '#94a3b8';
+  ctx.font = '500 20px Inter, sans-serif';
+  ctx.fillText('Thank you for your business!', w / 2, h - 38);
+
+  return totals;
+}
+
+function buildWhatsAppBillText(bill, totals, isReminder = false) {
+  const sym = bill.currency || 'Rs.';
+  const cust = bill.customerName ? ` ${bill.customerName}` : '';
+  if (isReminder) {
+    return [
+      `Hi${cust}, gentle reminder regarding your pending bill ${bill.billNo} from *${bill.shopName || 'our shop'}*.`,
+      `Pending Amount: *${formatCurrency(totals.total, sym)}*`,
+      bill.upiId ? `UPI ID: ${bill.upiId}` : '',
+      `Thank you!`,
+    ]
+      .filter(Boolean)
+      .join('\n');
+  }
+
+  const lines = [
+    `*${bill.shopName || 'Order Bill'}* (${bill.billNo})`,
+    bill.customerName ? `Customer: ${bill.customerName}` : '',
+    '-------------------',
+    ...bill.items.map(
+      (it) => `- ${it.name} x ${it.qty} = ${formatCurrency((it.qty || 0) * (it.price || 0), sym)}`
+    ),
+    '-------------------',
+  ];
+  if (totals.delivery > 0) lines.push(`Delivery: ${formatCurrency(totals.delivery, sym)}`);
+  if (totals.discount > 0) lines.push(`Discount: -${formatCurrency(totals.discount, sym)}`);
+  if (totals.tax > 0) lines.push(`Tax (${bill.taxPct}%): ${formatCurrency(totals.tax, sym)}`);
+  lines.push(`*Total Payable: ${formatCurrency(totals.total, sym)}*`);
+  if (bill.upiId) lines.push(`Pay via UPI: ${bill.upiId}`);
+  lines.push('Thank you for your order!');
+  return lines.filter(Boolean).join('\n');
+}
+
+let pdfLibPromise = null;
+async function exportReceiptPdf(canvas) {
+  if (!pdfLibPromise) {
+    pdfLibPromise = import('https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/+esm');
+  }
+  const { PDFDocument } = await pdfLibPromise;
+  const pngBlob = await new Promise((res, rej) =>
+    canvas.toBlob((b) => (b ? res(b) : rej(new Error('Canvas export failed'))), 'image/png')
+  );
+  const pngBytes = new Uint8Array(await pngBlob.arrayBuffer());
+  const doc = await PDFDocument.create();
+  const img = await doc.embedPng(pngBytes);
+  const pageW = 540;
+  const pageH = Math.round((canvas.height / canvas.width) * pageW);
+  const page = doc.addPage([pageW, pageH]);
+  page.drawImage(img, { x: 0, y: 0, width: pageW, height: pageH });
+  const pdfBytes = await doc.save();
+  return new Blob([pdfBytes], { type: 'application/pdf' });
+}
+
+function roundRect(ctx, x, y, w, h, r) {
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.arcTo(x + w, y, x + w, y + h, r);
+  ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r);
+  ctx.arcTo(x, y, x + w, y, r);
+  ctx.closePath();
+}
+
+
+
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+  navigator.serviceWorker.register('./sw.js').catch(() => {});
+}
+
+const STORAGE_KEYS = {
+  shop: 'orderbill_shop_v1',
+  catalog: 'orderbill_catalog_v1',
+  ledger: 'orderbill_ledger_v1',
+  seq: 'orderbill_seq_v1',
+};
+
+const defaultShop = {
+  shopName: 'Sweet Crumb Bakery',
+  upiId: 'sweetcrumb@okicici',
+  shopPhone: '',
+  taxPct: 0,
+  currency: 'Rs.',
+};
+
+const defaultCatalog = [
+  { name: 'Chocolate Truffle Cake', price: 450 },
+  { name: 'Cupcake Box (6 pcs)', price: 300 },
+  { name: 'Tiffin Meal', price: 120 },
+  { name: 'Gift Hamper', price: 650 },
+];
+
+function loadJson(key, fallback) {
+  try {
+    const raw = localStorage.getItem(key);
+    return raw ? JSON.parse(raw) : fallback;
+  } catch {
+    return fallback;
+  }
+}
+
+const shop = loadJson(STORAGE_KEYS.shop, defaultShop);
+const catalog = loadJson(STORAGE_KEYS.catalog, defaultCatalog);
+let ledger = loadJson(STORAGE_KEYS.ledger, []);
+let nextSeq = parseInt(localStorage.getItem(STORAGE_KEYS.seq) || '1', 10);
+
+const state = {
+  billNo: `#INV-${String(nextSeq).padStart(3, '0')}`,
+  customerName: 'Rahul Sharma',
+  customerPhone: '919820012345',
+  items: [
+    { name: 'Chocolate Truffle Cake', qty: 2, price: 450 },
+    { name: 'Cupcake Box (6 pcs)', qty: 1, price: 300 },
+  ],
+  delivery: 60,
+  discount: 0,
+  status: 'pending',
+  ledgerFilter: 'all',
+};
+
+// DOM refs
+const shopNameInput = document.getElementById('shopNameInput');
+const shopUpiInput = document.getElementById('shopUpiInput');
+const shopPhoneInput = document.getElementById('shopPhoneInput');
+const taxPctInput = document.getElementById('taxPctInput');
+const currencySelect = document.getElementById('currencySelect');
+const pasteOrderInput = document.getElementById('pasteOrderInput');
+const sampleOrderBtn = document.getElementById('sampleOrderBtn');
+const parseOrderBtn = document.getElementById('parseOrderBtn');
+const clearOrderBtn = document.getElementById('clearOrderBtn');
+const billNoInput = document.getElementById('billNoInput');
+const custNameInput = document.getElementById('custNameInput');
+const custPhoneInput = document.getElementById('custPhoneInput');
+const catalogPills = document.getElementById('catalogPills');
+const addCatalogPromptBtn = document.getElementById('addCatalogPromptBtn');
+const newCatRow = document.getElementById('newCatRow');
+const catNameInput = document.getElementById('catNameInput');
+const catPriceInput = document.getElementById('catPriceInput');
+const saveCatBtn = document.getElementById('saveCatBtn');
+const itemsList = document.getElementById('itemsList');
+const addLineBtn = document.getElementById('addLineBtn');
+const deliveryInput = document.getElementById('deliveryInput');
+const discountInput = document.getElementById('discountInput');
+const receiptCanvas = document.getElementById('receiptCanvas');
+const liveTotalBadge = document.getElementById('liveTotalBadge');
+const savePaidBtn = document.getElementById('savePaidBtn');
+const savePendingBtn = document.getElementById('savePendingBtn');
+const sendWaBtn = document.getElementById('sendWaBtn');
+const downloadPngBtn = document.getElementById('downloadPngBtn');
+const downloadPdfBtn = document.getElementById('downloadPdfBtn');
+const builderStatus = document.getElementById('builderStatus');
+const ledgerBadge = document.getElementById('ledgerBadge');
+const kpiPaid = document.getElementById('kpiPaid');
+const kpiPending = document.getElementById('kpiPending');
+const kpiCount = document.getElementById('kpiCount');
+const ledgerList = document.getElementById('ledgerList');
+
+// Hydrate Shop inputs
+shopNameInput.value = shop.shopName;
+shopUpiInput.value = shop.upiId;
+shopPhoneInput.value = shop.shopPhone;
+taxPctInput.value = shop.taxPct;
+currencySelect.value = shop.currency;
+
+billNoInput.value = state.billNo;
+custNameInput.value = state.customerName;
+custPhoneInput.value = state.customerPhone;
+deliveryInput.value = state.delivery;
+discountInput.value = state.discount;
+
+// Tabs
+document.querySelectorAll('.tab-btn').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    const tab = btn.dataset.tab;
+    document.querySelectorAll('.tab-btn').forEach((b) => b.classList.toggle('active', b === btn));
+    document.querySelectorAll('.panel').forEach((p) => p.classList.toggle('hidden', p.id !== `tab-${tab}`));
+    if (tab === 'ledger') renderLedger();
+  });
+});
+
+// Shop persistence
+[shopNameInput, shopUpiInput, shopPhoneInput, taxPctInput, currencySelect].forEach((el) => {
+  el.addEventListener('input', () => {
+    shop.shopName = shopNameInput.value;
+    shop.upiId = shopUpiInput.value;
+    shop.shopPhone = shopPhoneInput.value;
+    shop.taxPct = parseFloat(taxPctInput.value) || 0;
+    shop.currency = currencySelect.value;
+    localStorage.setItem(STORAGE_KEYS.shop, JSON.stringify(shop));
+    refreshReceipt();
+  });
+});
+
+// Parse WhatsApp order
+sampleOrderBtn.addEventListener('click', () => {
+  pasteOrderInput.value =
+    'Priya Mehta 9811122334\n2 Chocolate Truffle Cake x 450\n1 Gift Hamper 650\nDelivery 60\nDiscount 50';
+  parseAndApply();
+});
+
+parseOrderBtn.addEventListener('click', parseAndApply);
+
+function parseAndApply() {
+  const parsed = parseWhatsAppOrder(pasteOrderInput.value);
+  if (parsed.customerName) {
+    state.customerName = parsed.customerName;
+    custNameInput.value = parsed.customerName;
+  }
+  if (parsed.customerPhone) {
+    state.customerPhone = parsed.customerPhone;
+    custPhoneInput.value = parsed.customerPhone;
+  }
+  if (parsed.items.length > 0) {
+    state.items = parsed.items;
+  }
+  state.delivery = parsed.delivery;
+  state.discount = parsed.discount;
+  deliveryInput.value = state.delivery;
+  discountInput.value = state.discount;
+  renderItemsEditor();
+  refreshReceipt();
+  showStatus(`Parsed ${parsed.items.length} item(s) from text!`);
+}
+
+clearOrderBtn.addEventListener('click', () => {
+  pasteOrderInput.value = '';
+  state.customerName = '';
+  state.customerPhone = '';
+  state.items = [{ name: '', qty: 1, price: 0 }];
+  state.delivery = 0;
+  state.discount = 0;
+  state.status = 'pending';
+  custNameInput.value = '';
+  custPhoneInput.value = '';
+  deliveryInput.value = 0;
+  discountInput.value = 0;
+  renderItemsEditor();
+  refreshReceipt();
+});
+
+// Customer & Charges bindings
+billNoInput.addEventListener('input', () => { state.billNo = billNoInput.value; refreshReceipt(); });
+custNameInput.addEventListener('input', () => { state.customerName = custNameInput.value; refreshReceipt(); });
+custPhoneInput.addEventListener('input', () => { state.customerPhone = custPhoneInput.value; refreshReceipt(); });
+deliveryInput.addEventListener('input', () => { state.delivery = parseFloat(deliveryInput.value) || 0; refreshReceipt(); });
+discountInput.addEventListener('input', () => { state.discount = parseFloat(discountInput.value) || 0; refreshReceipt(); });
+
+// Quick Catalog
+function renderCatalog() {
+  catalogPills.innerHTML = '';
+  catalog.forEach((item) => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'cat-pill';
+    btn.textContent = `+ ${item.name} (${shop.currency} ${item.price})`;
+    btn.addEventListener('click', () => {
+      const existing = state.items.find((x) => x.name.toLowerCase() === item.name.toLowerCase() && x.price === item.price);
+      if (existing) {
+        existing.qty += 1;
+      } else {
+        if (state.items.length === 1 && !state.items[0].name && state.items[0].price === 0) {
+          state.items[0] = { name: item.name, qty: 1, price: item.price };
+        } else {
+          state.items.push({ name: item.name, qty: 1, price: item.price });
+        }
+      }
+      renderItemsEditor();
+      refreshReceipt();
+    });
+    catalogPills.appendChild(btn);
+  });
+}
+
+addCatalogPromptBtn.addEventListener('click', () => newCatRow.classList.toggle('hidden'));
+saveCatBtn.addEventListener('click', () => {
+  const n = (catNameInput.value || '').trim();
+  const p = parseFloat(catPriceInput.value) || 0;
+  if (!n) return;
+  catalog.push({ name: n, price: p });
+  localStorage.setItem(STORAGE_KEYS.catalog, JSON.stringify(catalog));
+  catNameInput.value = '';
+  catPriceInput.value = '';
+  newCatRow.classList.add('hidden');
+  renderCatalog();
+});
+
+// Line Items Editor
+function renderItemsEditor() {
+  itemsList.innerHTML = '';
+  state.items.forEach((it, idx) => {
+    const row = document.createElement('div');
+    row.className = 'item-row';
+    row.innerHTML = `
+      <input class="it-name" type="text" placeholder="Item name" value="${escapeAttr(it.name)}" />
+      <input class="it-qty" type="number" min="1" value="${it.qty}" />
+      <input class="it-price" type="number" min="0" value="${it.price}" />
+      <button class="btn btn-secondary btn-sm it-del" type="button">X</button>
+    `;
+    row.querySelector('.it-name').addEventListener('input', (e) => { it.name = e.target.value; refreshReceipt(); });
+    row.querySelector('.it-qty').addEventListener('input', (e) => { it.qty = Math.max(1, parseInt(e.target.value, 10) || 1); refreshReceipt(); });
+    row.querySelector('.it-price').addEventListener('input', (e) => { it.price = parseFloat(e.target.value) || 0; refreshReceipt(); });
+    row.querySelector('.it-del').addEventListener('click', () => {
+      state.items.splice(idx, 1);
+      if (state.items.length === 0) state.items.push({ name: '', qty: 1, price: 0 });
+      renderItemsEditor();
+      refreshReceipt();
+    });
+    itemsList.appendChild(row);
+  });
+}
+
+addLineBtn.addEventListener('click', () => {
+  state.items.push({ name: '', qty: 1, price: 0 });
+  renderItemsEditor();
+});
+
+function currentBillObject(overrideStatus = null) {
+  const now = new Date();
+  return {
+    ...shop,
+    billNo: state.billNo,
+    dateStr: now.toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }),
+    customerName: state.customerName,
+    customerPhone: normalizePhone(state.customerPhone),
+    items: state.items.filter((i) => i.name.trim() || i.price > 0),
+    delivery: state.delivery,
+    discount: state.discount,
+    status: overrideStatus || state.status,
+  };
+}
+
+function refreshReceipt() {
+  const bill = currentBillObject();
+  const totals = renderReceiptCanvas(receiptCanvas, bill);
+  liveTotalBadge.textContent = formatCurrency(totals.total, shop.currency);
+}
+
+// Save to Ledger
+function saveBillToLedger(status) {
+  state.status = status;
+  const bill = currentBillObject(status);
+  const totals = calculateBillTotals(bill.items, bill.delivery, bill.discount, bill.taxPct);
+
+  ledger.unshift({
+    id: `${Date.now()}`,
+    ...bill,
+    total: totals.total,
+    savedAt: new Date().toISOString(),
+  });
+  localStorage.setItem(STORAGE_KEYS.ledger, JSON.stringify(ledger));
+
+  nextSeq += 1;
+  localStorage.setItem(STORAGE_KEYS.seq, String(nextSeq));
+  state.billNo = `#INV-${String(nextSeq).padStart(3, '0')}`;
+  billNoInput.value = state.billNo;
+
+  refreshReceipt();
+  renderLedger();
+  showStatus(`Saved ${bill.billNo} as ${status.toUpperCase()}!`);
+}
+
+savePaidBtn.addEventListener('click', () => saveBillToLedger('paid'));
+savePendingBtn.addEventListener('click', () => saveBillToLedger('pending'));
+
+// Send on WhatsApp
+sendWaBtn.addEventListener('click', () => {
+  const bill = currentBillObject();
+  const totals = calculateBillTotals(bill.items, bill.delivery, bill.discount, bill.taxPct);
+  const text = buildWhatsAppBillText(bill, totals, false);
+  const phone = normalizePhone(state.customerPhone);
+  const url = phone
+    ? `https://wa.me/${phone}?text=${encodeURIComponent(text)}`
+    : `https://wa.me/?text=${encodeURIComponent(text)}`;
+  window.open(url, '_blank');
+});
+
+// Downloads
+downloadPngBtn.addEventListener('click', () => {
+  receiptCanvas.toBlob((blob) => {
+    if (!blob) return;
+    triggerDownload(blob, `${state.billNo.replace('#', '')}_receipt.png`);
+    showStatus('Saved Receipt PNG!');
+  }, 'image/png');
+});
+
+downloadPdfBtn.addEventListener('click', async () => {
+  downloadPdfBtn.disabled = true;
+  showStatus('Generating PDF...');
+  try {
+    const blob = await exportReceiptPdf(receiptCanvas);
+    triggerDownload(blob, `${state.billNo.replace('#', '')}_receipt.pdf`);
+    showStatus('Saved Receipt PDF!');
+  } catch (err) {
+    showStatus(`PDF error: ${err.message}`);
+  } finally {
+    downloadPdfBtn.disabled = false;
+  }
+});
+
+// Ledger
+document.querySelectorAll('.filter-btn').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.filter-btn').forEach((b) => b.classList.remove('active'));
+    btn.classList.add('active');
+    state.ledgerFilter = btn.dataset.filter;
+    renderLedger();
+  });
+});
+
+function renderLedger() {
+  ledgerBadge.textContent = String(ledger.length);
+  let paidSum = 0;
+  let pendingSum = 0;
+  for (const row of ledger) {
+    if (row.status === 'paid') paidSum += Number(row.total) || 0;
+    else pendingSum += Number(row.total) || 0;
+  }
+  kpiPaid.textContent = formatCurrency(paidSum, shop.currency);
+  kpiPending.textContent = formatCurrency(pendingSum, shop.currency);
+  kpiCount.textContent = String(ledger.length);
+
+  const visible = ledger.filter((r) => (state.ledgerFilter === 'all' ? true : r.status === state.ledgerFilter));
+  ledgerList.innerHTML = '';
+
+  if (visible.length === 0) {
+    ledgerList.innerHTML = '<div class="ledger-sub">No saved bills yet. Save a bill from the Create Order Bill tab!</div>';
+    return;
+  }
+
+  for (const row of visible) {
+    const el = document.createElement('div');
+    el.className = 'ledger-row';
+    const itemsText = (row.items || []).map((i) => `${i.name} x${i.qty}`).join(', ');
+    el.innerHTML = `
+      <div class="ledger-meta">
+        <div class="ledger-title">${row.billNo} - ${escapeHtml(row.customerName || 'Customer')} <span class="${row.status === 'paid' ? 'badge-paid' : 'badge-pending'}">${row.status.toUpperCase()}</span></div>
+        <div class="ledger-sub">${row.dateStr || ''} | ${formatCurrency(row.total, row.currency || shop.currency)} | ${escapeHtml(itemsText)}</div>
+      </div>
+      <div class="ledger-actions">
+        <button class="btn btn-secondary btn-sm toggle-status-btn" type="button">${row.status === 'paid' ? 'Mark Pending' : 'Mark Paid'}</button>
+        ${row.status !== 'paid' ? '<button class="btn btn-whatsapp btn-sm remind-btn" type="button" style="width:auto;">Remind WA</button>' : ''}
+        <button class="btn btn-ghost btn-sm del-btn" type="button">Delete</button>
+      </div>
+    `;
+
+    el.querySelector('.toggle-status-btn').addEventListener('click', () => {
+      row.status = row.status === 'paid' ? 'pending' : 'paid';
+      localStorage.setItem(STORAGE_KEYS.ledger, JSON.stringify(ledger));
+      renderLedger();
+    });
+
+    const remBtn = el.querySelector('.remind-btn');
+    if (remBtn) {
+      remBtn.addEventListener('click', () => {
+        const msg = buildWhatsAppBillText(row, { total: row.total }, true);
+        const ph = normalizePhone(row.customerPhone);
+        const url = ph
+          ? `https://wa.me/${ph}?text=${encodeURIComponent(msg)}`
+          : `https://wa.me/?text=${encodeURIComponent(msg)}`;
+        window.open(url, '_blank');
+      });
+    }
+
+    el.querySelector('.del-btn').addEventListener('click', () => {
+      ledger = ledger.filter((x) => x.id !== row.id);
+      localStorage.setItem(STORAGE_KEYS.ledger, JSON.stringify(ledger));
+      renderLedger();
+    });
+
+    ledgerList.appendChild(el);
+  }
+}
+
+function normalizePhone(raw) {
+  const digits = String(raw || '').replace(/\D/g, '');
+  if (digits.length === 10) return `91${digits}`;
+  return digits;
+}
+
+function triggerDownload(blob, filename) {
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 3000);
+}
+
+function showStatus(msg) {
+  builderStatus.classList.remove('hidden');
+  builderStatus.textContent = msg;
+}
+
+function escapeAttr(s) {
+  return String(s || '').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+}
+
+function escapeHtml(s) {
+  return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
+
+window.addEventListener('load', refreshReceipt);
+renderCatalog();
+renderItemsEditor();
+renderLedger();
+refreshReceipt();
+
+</script>
+</body>
+</html>

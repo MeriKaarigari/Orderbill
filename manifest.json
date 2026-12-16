@@ -1,0 +1,9 @@
+{
+  "name": "OrderBill - WhatsApp Order to Bill & UPI QR Maker",
+  "short_name": "OrderBill",
+  "description": "Turn WhatsApp orders into clean receipts with exact-amount UPI QR codes and track Paid vs Pending bills.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#07100e",
+  "theme_color": "#10b981"
+}
